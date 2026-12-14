@@ -29,6 +29,7 @@ const sameHistory = matchesPrefix(next, checkpoint, projectionHash); // true
 | --- | --- |
 | `pi-context` | Read the current prompt, tools and messages from either Pi context format. |
 | `system-prompt` | Check whether the client supports replacing, appending or omitting instructions. |
+| `description` | Derive adapter descriptions and check their documentation and prompt handling. |
 | `request` | Compare request settings and check history prefixes. |
 | `mcp/bridge` | Expose tools over the Model Context Protocol (MCP). Return a result only after Pi has saved it, and track what the client confirmed. |
 | `runtime` | Create and clean up private temporary directories for files and sockets. |
@@ -55,7 +56,7 @@ Related but independent: [pi-refuseless](https://github.com/kyraneth/pi-refusele
 
 ## Versions
 
-**0.1.3** adds a common usage record and distinguishes estimates from provider-reported costs. [Changelog](https://github.com/kyraneth/pi-tether-core/blob/main/CHANGELOG.md) · [Releases](https://github.com/kyraneth/pi-tether-core/releases)
+**0.1.4** helps tether authors keep package descriptions, README taglines and release cards consistent with how their adapters handle Pi's prompt, tools and history. [Changelog](https://github.com/kyraneth/pi-tether-core/blob/main/CHANGELOG.md) · [Releases](https://github.com/kyraneth/pi-tether-core/releases)
 
 ## License
 

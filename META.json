@@ -1,0 +1,20 @@
+{
+  "npmDescription": "Build Pi extensions that connect official coding clients to Pi tools, history and usage reporting.",
+  "keywords": [
+    "pi",
+    "pi-package",
+    "typescript",
+    "mcp",
+    "model-context-protocol",
+    "tether"
+  ],
+  "githubDescription": "Build Pi extensions that connect official coding clients to Pi tools, history and usage reporting.",
+  "githubTopics": [
+    "pi",
+    "pi-package",
+    "typescript",
+    "mcp",
+    "model-context-protocol"
+  ],
+  "homepage": "https://github.com/kyraneth/pi-tether-core"
+}

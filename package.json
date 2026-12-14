@@ -1,6 +1,6 @@
 {
   "name": "pi-tether-core",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Build Pi extensions that connect official coding clients to Pi tools, history and usage reporting.",
   "type": "module",
   "exports": {
@@ -15,7 +15,8 @@
     "./mcp/bridge": "./src/mcp/bridge.ts",
     "./system-prompt": "./src/system-prompt.ts",
     "./metadata-ledger": "./src/metadata-ledger.ts",
-    "./usage": "./src/usage.ts"
+    "./usage": "./src/usage.ts",
+    "./description": "./src/description.ts"
   },
   "files": ["src/", "README.md", "CHANGELOG.md", "LICENSE", "assets/", "docs/DETAILS.md"],
   "license": "MIT",

@@ -41,6 +41,55 @@ const prompt = selectSystemPrompt(
 
 Request hashes describe serialized input, not semantic equivalence. The system-prompt gate preserves exact instruction bytes and refuses unsupported modes or mechanisms; it never silently substitutes append for replace. An adapter must qualify its capabilities against the actual client version **before submission**.
 
+## Derive and check adapter descriptions
+
+Declare the default route in the adapter's `package.json`. For example:
+
+```json
+{
+  "piTether": {
+    "prompt": "exact",
+    "additions": ["client-guidance", "tether-note"],
+    "tools": "pi",
+    "history": "pi",
+    "client": "official Claude Code CLI",
+    "subscription": "Claude"
+  }
+}
+```
+
+`prompt` describes Pi's own bytes: `exact` means the same text; `moved-unchanged` means two passages are moved verbatim into the first user message. An optional `additions` list separately records `client-guidance` (instructions or context added by the client) and `tether-note` (instructions added by the adapter). Both, one, or neither can apply. Use `subscription: null` with `apiKeyIssuer` for native API-key access. Declare `workspace: "empty-temp"` if the client starts in an empty temporary workspace and that belongs in the description. Review facts against the adapter code and existing client evidence before declaring them.
+
+`deriveTetherDescription(manifest.piTether)` returns the canonical plain-text description. Copy it verbatim to `package.json`'s `description` and to the first paragraph after the README title, replacing `Pi` in `in Pi through` with `[Pi](https://pi.dev)` only in the README. Start `## How it works` with a standalone bullet list backing each fact. For the example above:
+
+```markdown
+- **Client:** Uses the official Claude Code CLI.
+- **Access:** Uses your Claude subscription.
+- **System prompt:** Preserves Pi's system prompt text byte for byte.
+- **Client guidance:** The client adds its own instructions or context.
+- **Tether note:** The tether adds its own instructions to the system prompt.
+- **Tools:** Pi runs your tools.
+- **History:** Pi keeps your conversation history.
+```
+
+For `moved-unchanged`, use `Moves two parts of Pi's system prompt unchanged into the first user message.` For API-key access, use `Uses your <issuer> API key.` Add `- **Workspace:** The client starts in an empty temporary workspace.` when declaring `empty-temp`. Explain what the additions contain, when they appear, and any alternate or degraded modes in the prose after the list.
+
+Use the shared assertion in the adapter's test suite:
+
+```ts
+import { assertTetherDescription } from "pi-tether-core/description";
+import { it } from "vitest";
+
+it("keeps the adapter description consistent with its declared facts", () => {
+  const root = new URL("../", import.meta.url);
+  assertTetherDescription(root, new URL("META.json", root));
+});
+```
+
+Check the tracked release card by supplying its URL or path explicitly, so a deleted card fails. Its `githubDescription` and, if present, `npmDescription` must match. If no path is specified, the assertion checks `META.json` at the package root if present.
+
+In the transport test, submit a synthetic Pi system prompt (include Unicode and trailing whitespace) and use `assertTetherPrompt(root, evidence)` on the actual staged system field or request sent to a fixture client. Supply the original text and independently expected tether suffix bytes. For moved passages, describe the retained, moved, and deliberately discarded framing pieces in the original order, and capture the first user-message block from the transport. The retained and moved projections must match the two wire fields, and the complete ordered layout must reconstruct the original byte for byte. An undeclared change, missing suffix, changed moved block, or missing original text fails. For `client-guidance`, cite independent client-side evidence in `clientGuidanceSource`; the offline test checks it against the declaration, not against an unobservable live assembled prompt. Never use a fixture that generates its expected additions from `piTether` or from the builder under test.
+
 ## MCP bridge: declarations out, journaled results back
 
 The Model Context Protocol (MCP) lets a client discover tools and request calls. This bridge advertises only the ordered tool declarations you pass in. It does not discover ambient servers or execute tools. Each bridge owns its sockets, authentication and receipt state.
@@ -100,6 +149,7 @@ Private runtime directories use mode 0700; config, authentication file and socke
 | --- | --- |
 | `request` | Request signatures, projection hashes and prefix checks |
 | `system-prompt` | Explicit prompt-mode capability selection |
+| `description` | Derive adapter descriptions and test the manifest, README and release card |
 | `mcp/bridge` | Declaration-only MCP child/broker and delivery receipts |
 | `runtime` | Private per-instance runtime directories and cleanup |
 | `security` | Constant-time local authentication comparison |
