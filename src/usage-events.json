@@ -1,0 +1,32 @@
+{
+  "tool": "pi-tether-core",
+  "events": {
+    "tether.usage": {
+      "kind": "point",
+      "fields": {
+        "scope": "turn or transport step; steps are evidence, not additive to turn totals",
+        "sessionId": "Pi session identifier",
+        "turn": "Pi turn index, start timestamp and branch parent entry identifier; for a step, the turn that opened the vendor prompt, or null when the attribution is unknown",
+        "messageEntryId": "Native assistant journal entry identifier, or null for a step",
+        "idx": "Transport step index, or null for a turn",
+        "timestamp": "Vendor step time as an ISO string, Pi message time in Unix milliseconds, or null",
+        "provider": "Pi provider identifier",
+        "model": "Requested Pi model identifier, or null",
+        "responseModel": "Observed responder model identifier, or null",
+        "source": "Transport-native step join keys; repeat observations with the same keys update the step",
+        "input": "Noncached input tokens, or null",
+        "output": "Output tokens as counted by the transport, or null",
+        "cacheRead": "Input tokens read from cache, or null",
+        "cacheWrite": "Input tokens written to cache, or null",
+        "reasoning": "Reasoning tokens when measured separately, or null; not necessarily additive to output",
+        "contextTokens": "Context occupancy, independent of spend, or null",
+        "totalTokens": "Transport token total for this record, or null; not the Pi compaction counter",
+        "basis": "Origin or attribution basis of the usage",
+        "versionVerified": "Whether this transport build was checked, or null when not tracked",
+        "reason": "Explanation of unknown or uncertain usage or pricing, or null",
+        "reconciliation": "Transport-specific numeric reconciliation details, native Pi scalar observations, or null; no request/response contents",
+        "cost": "Nullable prices; basis is list-price-estimate, provider-reported, or unavailable"
+      }
+    }
+  }
+}

@@ -1,41 +1,62 @@
 # pi-tether-core
 
+Build a [Pi](https://pi.dev) extension that connects to an official coding client. This library handles the parts clients have in common, from checking whether a conversation can continue to returning tool results. If you just want to use a model in Pi, install [a tether](#used-by) instead. Core registers no extension of its own.
 
-A shared library for my [Pi](https://github.com/earendil-works/pi) tether extensions.
+## What it provides
 
-Hi, I built this as a shared library for all my tether extensions for Pi. A tether connects Pi to an official coding client, so you can use a subscription from inside Pi. Today that means [pi-muse-tether](https://github.com/kyraneth/pi-muse-tether) and [pi-claude-tether](https://github.com/kyraneth/pi-claude-tether), and I'm planning more. Each one has to solve the same hard problems, so they share small building blocks. The official clients still behave differently, so each tether handles the rest itself. I wrote it with a coding agent.
+Your extension chooses how to launch the client, sign in and translate its events. Import the parts of core you need by subpath. There is no root export.
 
-You don't need to install this to use a tether. It comes with them, and it adds nothing to Pi on its own. You only need it if you want to connect Pi to another official client.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kyraneth/pi-tether-core/main/assets/family-dark.svg">
-  <img alt="Pi loads pi-muse-tether and pi-claude-tether. Both are built on pi-tether-core, and each drives its own official client." width="480" src="https://raw.githubusercontent.com/kyraneth/pi-tether-core/main/assets/family-light.svg">
-</picture>
-
-## What it handles
-
-- Showing Pi's tools to the client over MCP, and returning a result only after Pi has saved it.
-- Noticing when the history has changed, so a client isn't reused on the wrong conversation.
-- Passing Pi's system prompt to the client unchanged, and refusing a mode the client can't support.
-- Converting Pi's messages for a client, and ending a response cleanly on an error or abort.
-- Private runtime folders, local authentication between processes, and ignoring late work from a stopped client.
-- A diagnostic log that holds metadata only.
-
-## Use it
-
-You need Node 22.12 or newer on the 22 line, or Node 24 or newer. This is version 0.1, so the API may still change.
+Use Node.js 22.12 or later on the 22 line, or Node.js 24 or later, with `@earendil-works/pi-ai` as a peer. The exports are TypeScript source.
 
 ```sh
 npm install pi-tether-core
 ```
 
-```ts
-import { projectionHash, matchesPrefix } from "pi-tether-core/request";
+For example, save a checkpoint after the client accepts a conversation. Before sending just the next message, check that Pi still has the same history up to that point:
 
-// Remember what the client has already seen, then check it before reusing the client.
-const messages = [{ role: "user", content: "Hello" }];
-const checkpoint = { length: messages.length, hash: projectionHash(messages) };
-const unchanged = matchesPrefix(messages, checkpoint, projectionHash);
+```ts
+import { matchesPrefix, projectionHash } from "pi-tether-core/request";
+
+const seen = [{ role: "user", content: "Hello" }];
+const checkpoint = { length: seen.length, hash: projectionHash(seen) };
+const next = [...seen, { role: "assistant", content: "Hi" }];
+const sameHistory = matchesPrefix(next, checkpoint, projectionHash); // true
 ```
 
-[docs/DETAILS.md](https://github.com/kyraneth/pi-tether-core/blob/main/docs/DETAILS.md) covers the tool bridge and the rest, with examples. Please report problems in the [issues](https://github.com/kyraneth/pi-tether-core/issues). [MIT license](https://github.com/kyraneth/pi-tether-core/blob/main/LICENSE).
+## Subpath exports
+
+| After `pi-tether-core/` | Use it to |
+| --- | --- |
+| `pi-context` | Read the current prompt, tools and messages from either Pi context format. |
+| `system-prompt` | Check whether the client supports replacing, appending or omitting instructions. |
+| `request` | Compare request settings and check history prefixes. |
+| `mcp/bridge` | Expose tools over the Model Context Protocol (MCP). Return a result only after Pi has saved it, and track what the client confirmed. |
+| `runtime` | Create and clean up private temporary directories for files and sockets. |
+| `security` | Reject non-strings and mismatched byte lengths, then compare secrets in constant time. |
+| `socket-transport` | Handle one newline-delimited call per socket connection. |
+| `lifecycle` | Detect work that finished after its owner invalidated it. |
+| `register` | Register a stream handler for Pi’s legacy API dispatch, separately from the model list. |
+| `pi-stream` | Close a Pi stream with an error or cancellation. |
+| `metadata-ledger` | Queue ordered, best-effort JSON lines. Filter out sensitive data before passing it in. |
+| `usage` | Record token counts, costs and their sources in Pi’s journal and optionally in flattrace-pi. |
+
+For usage reporting, call `registerTetherUsage(pi, providerId)` once in the extension factory and `applyTetherUsage(message, evidence)` when finishing an assistant message. Use `null` for unknown counters. Read `usage.transport.totalTokens` for spend, not `usage.totalTokens`, which can represent context size. For individual client steps, call `captureStepRecorder()` on the object returned by `registerTetherUsage` when a request starts. Don’t add step counts to the turn total.
+
+See [Technical details](https://github.com/kyraneth/pi-tether-core/blob/main/docs/DETAILS.md) for examples of the MCP bridge, prompt selection, and request checks.
+
+## Used by
+
+- [pi-claude-tether](https://github.com/kyraneth/pi-claude-tether) — use your Claude subscription in Pi through the official Claude Code CLI.
+- [pi-muse-tether](https://github.com/kyraneth/pi-muse-tether) — use your Muse Code subscription in Pi through the official Muse Code client.
+- [pi-mistral-vibe-tether](https://github.com/kyraneth/pi-mistral-vibe-tether) — use your Mistral Vibe subscription in Pi through the official Vibe CLI.
+- [pi-agy-tether](https://github.com/kyraneth/pi-agy-tether) — use your Google Antigravity subscription in Pi through the official `agy` ACP server.
+
+Related but independent: [pi-refuseless](https://github.com/kyraneth/pi-refuseless) (`pi-refuseless-tether`) is a native Refuseless API provider and does not depend on core.
+
+## Versions
+
+**0.1.3** adds a common usage record and distinguishes estimates from provider-reported costs. [Changelog](https://github.com/kyraneth/pi-tether-core/blob/main/CHANGELOG.md) · [Releases](https://github.com/kyraneth/pi-tether-core/releases)
+
+## License
+
+[MIT](https://github.com/kyraneth/pi-tether-core/blob/main/LICENSE)
